@@ -1,0 +1,41 @@
+Q : 1 - Given a table of Orders and a table of Customers, write a query to retrieve the top 5 customers with the highest total order value.
+
+	SELECT TOP 5
+    c.CustomerId,
+    c.CustomerName,
+    SUM(o.TotalAmount) AS TotalOrderValue
+	FROM Customers c
+	INNER JOIN Orders o ON c.CustomerId = o.CustomerId
+	GROUP BY c.CustomerId, c.CustomerName
+	ORDER BY TotalOrderValue DESC
+	
+Q : 2 - You have a table with Orders (OrderId, CustomerId, OrderDate, TotalAmount). Write a query to get the total amount spent by each customer in the current month, ordered by the highest spenders first.
+
+	SELECT
+    CustomerId,
+    SUM(TotalAmount) AS MonthlyTotal
+	FROM Orders
+	WHERE MONTH(OrderDate) = MONTH(GETDATE())
+		AND YEAR(OrderDate) = YEAR(GETDATE())
+	GROUP BY CustomerId
+	ORDER BY MonthlyTotal DESC
+
+Q : 3 - You have a table with Orders (OrderId, CustomerId, OrderDate, TotalAmount). Write a query to get the latest orders from each customer. The query should return all the columns (OrderId, CustomerId, OrderDate, TotalAmount) from the Orders table for this list of latest orders. 
+
+	SELECT OrderId, CustomerId, OrderDate, TotalAmount
+	FROM Orders o
+	WHERE OrderDate = (
+		SELECT MAX(OrderDate)
+		FROM Orders
+		WHERE CustomerId = o.CustomerId
+	)
+
+Q : 4 - Optimization Query: Can you identify potential issues and suggest improvements for the query below? 
+	SELECT *  
+	FROM Orders  
+	WHERE CustomerId IN (SELECT CustomerId FROM Customers WHERE Country = 'USA');
+	
+	SELECT o.OrderId, o.CustomerId, o.OrderDate, o.TotalAmount
+	FROM Orders o
+	INNER JOIN Customers c ON o.CustomerId = c.CustomerId
+	WHERE c.Country = 'USA'
